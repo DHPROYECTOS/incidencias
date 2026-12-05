@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3a">
+<title>Registro de Incidencias</title>
+<style>
+  :root { --azul:#0b1f3a; --azul2:#1d4f91; --claro:#e8f0fb; --gris:#f2f4f8; --borde:#d5dce6; --texto:#172033; --suave:#667085; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif; background:var(--gris); color:var(--texto); }
+  .oculto { display:none !important; }
+  header { background:linear-gradient(120deg,var(--azul),var(--azul2)); color:#fff; padding:18px 16px; }
+  .cab { max-width:1150px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:clamp(1rem,3.2vw,1.45rem); letter-spacing:.4px; }
+  .quien { display:flex; align-items:center; gap:10px; font-size:.86rem; }
+  .quien button { padding:8px 14px; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.35); font-size:.8rem; }
+  nav { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--borde); }
+  .tabs { max-width:1150px; margin:0 auto; display:flex; overflow-x:auto; }
+  .tabs button { flex:1; background:none; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--suave); padding:14px 10px; white-space:nowrap; }
+  .tabs button.activa { color:var(--azul2); border-bottom-color:var(--azul2); }
+  main { max-width:1150px; margin:0 auto; padding:16px; }
+  section { background:#fff; border-radius:16px; padding:22px; margin-bottom:16px; box-shadow:0 4px 18px rgba(11,31,58,.07); }
+  h2 { margin:0 0 16px; font-size:1.15rem; color:var(--azul); }
+  .rejilla { display:grid; grid-template-columns:1fr 1fr; gap:15px 18px; }
+  label { display:block; font-weight:700; font-size:.74rem; margin-bottom:6px; color:var(--suave); letter-spacing:.4px; }
+  input, select, textarea { width:100%; padding:12px 14px; border:1px solid var(--borde); border-radius:10px; font:inherit; font-size:16px; background:#fbfcfe; color:var(--texto); }
+  textarea { min-height:110px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:3px solid rgba(29,79,145,.2); border-color:var(--azul2); background:#fff; }
+  input[readonly] { background:var(--gris); color:var(--suave); }
+  .invalido { border-color:#b42318; background:#fff5f4; }
+  button { font:inherit; font-weight:700; padding:14px 22px; border-radius:10px; border:1px solid var(--azul2); cursor:pointer; }
+  .principal { background:var(--azul2); color:#fff; flex:2 1 220px; }
+  .secundario { background:#fff; color:var(--azul2); flex:1 1 170px; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .botones { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .aviso { display:none; padding:12px 14px; border-radius:10px; margin-top:14px; font-weight:600; }
+  .aviso.ok { display:block; background:#e7f6ec; color:#14602f; }
+  .aviso.error { display:block; background:#fdecea; color:#912018; }
+  .angosto { max-width:420px; margin:28px auto; }
+  .angosto > * + * { margin-top:14px; }
+  .ver { display:flex; gap:8px; align-items:center; font-size:.85rem; color:var(--suave); }
+  .ver input { width:auto; }
+  .resumen { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  .dato { background:#fff; border-radius:14px; padding:14px; border-left:5px solid var(--azul2); box-shadow:0 4px 18px rgba(11,31,58,.07); }
+  .dato b { display:block; font-size:1.6rem; color:var(--azul); }
+  .dato span { font-size:.76rem; color:var(--suave); }
+  .filtros { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .estado { color:var(--suave); font-size:.88rem; }
+  .acciones { display:flex; gap:8px; flex-wrap:wrap; }
+  .acciones a, .acciones button { flex:1 1 130px; padding:11px 12px; border-radius:10px; font:700 .82rem inherit; font-family:inherit; text-align:center; text-decoration:none; cursor:pointer; }
+  .acciones a { background:#128c4a; color:#fff; border:1px solid #128c4a; }
+  .acciones button { background:#fff; color:var(--azul2); border:1px solid var(--azul2); }
+  #compartir { margin-top:12px; }
+  #accionesDia { margin-bottom:12px; }
+  td .acciones { min-width:220px; }
+  .tabla { overflow:auto; max-height:560px; border:1px solid var(--borde); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; min-width:1150px; font-size:.84rem; }
+  th, td { padding:11px; border-bottom:1px solid #e7ebf1; text-align:left; vertical-align:top; }
+  th { position:sticky; top:0; background:var(--azul); color:#fff; font-size:.72rem; }
+  td { white-space:pre-wrap; overflow-wrap:anywhere; max-width:260px; }
+  .usuario { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; padding:12px 0; border-bottom:1px solid var(--borde); }
+  .usuario small { display:block; color:var(--suave); }
+  .usuario button { padding:8px 12px; font-size:.78rem; background:#fff; color:var(--azul2); margin-left:4px; }
+  @media (max-width:760px) {
+    main { padding:10px; }
+    section { padding:16px; }
+    .rejilla { grid-template-columns:1fr; }
+    .filtros { grid-template-columns:1fr 1fr; }
+    /* En celular cada registro se muestra como tarjeta */
+    .tabla { border:0; max-height:none; }
+    table { min-width:0; }
+    thead { display:none; }
+    table, tbody, tr, td { display:block; width:100%; }
+    tr { border:1px solid var(--borde); border-radius:12px; margin-bottom:12px; padding:6px 0; }
+    td { display:grid; grid-template-columns:42% 58%; max-width:none; border:0; padding:5px 12px; }
+    td.envio { display:block; padding:8px 12px; }
+    td.envio::before { display:none; }
+    td .acciones { min-width:0; }
+    td::before { content:attr(data-t); font-size:.68rem; font-weight:700; color:var(--suave); padding-right:8px; }
+  }
+</style>
+</head>
+<body>
+<header><div class="cab">
+  <h1>REGISTRO DE INCIDENCIAS</h1>
+  <div class="quien oculto" id="quien">
+    <span id="nombreUsuario"></span>
+    <button type="button" id="btnSalir">CERRAR SESIÓN</button>
+  </div>
+</div></header>
+
+<nav class="oculto" id="menu"><div class="tabs">
+  <button type="button" data-v="vNuevo">➕ Nuevo</button>
+  <button type="button" data-v="vRegistros">📋 Registros</button>
+  <button type="button" data-v="vUsuarios" id="tabUsuarios">👷 Usuarios</button>
+  <button type="button" data-v="vClave">🔒 Mi clave</button>
+</div></nav>
+
+<main>
+  <section id="vCarga" class="angosto">
+    <p id="textoCarga">Cargando...</p>
+    <button type="button" class="principal oculto" id="btnReintentar">REINTENTAR</button>
+  </section>
+
+  <section id="vAcceso" class="angosto oculto">
+    <h2>Iniciar sesión</h2>
+    <form id="formAcceso">
+      <label for="usuario">USUARIO</label>
+      <input id="usuario" autocomplete="username" autocapitalize="none" required>
+      <label for="clave" style="margin-top:12px">CONTRASEÑA</label>
+      <input type="password" id="clave" autocomplete="current-password" required>
+      <label class="ver" style="margin-top:10px"><input type="checkbox" id="verClave"> Mostrar contraseña</label>
+      <div class="botones"><button type="submit" class="principal">INGRESAR</button></div>
+      <div class="aviso" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="vClave" class="angosto oculto">
+    <h2>Cambiar contraseña</h2>
+    <p class="estado oculto" id="obligado">Por seguridad, reemplace su contraseña temporal.</p>
+    <form id="formClave">
+      <label for="actual">CONTRASEÑA ACTUAL</label>
+      <input type="password" id="actual" autocomplete="current-password" required>
+      <label for="nueva" style="margin-top:12px">NUEVA CONTRASEÑA (mínimo 8)</label>
+      <input type="password" id="nueva" autocomplete="new-password" minlength="8" required>
+      <label for="repetir" style="margin-top:12px">REPETIR NUEVA CONTRASEÑA</label>
+      <input type="password" id="repetir" autocomplete="new-password" required>
+      <div class="botones"><button type="submit" class="principal">GUARDAR CONTRASEÑA</button></div>
+      <div class="aviso" role="alert"></div>
+    </form>
+  </section>
+
+  <section id="vNuevo" class="oculto">
+    <h2>Nuevo registro</h2>
+    <form id="formulario" novalidate>
+      <div class="rejilla">
+        <div><label for="fecha">FECHA</label><input id="fecha" readonly tabindex="-1"></div>
+        <div><label for="zona">ZONA *</label><input id="zona" maxlength="50"></div>
+        <div><label for="tecnico">TECNICO *</label><input id="tecnico" maxlength="100"></div>
+        <div><label for="suministro">SUMINISTRO *</label><input id="suministro" inputmode="numeric" maxlength="20"></div>
+        <div><label for="incidencia">INCIDENCIA *</label><input id="incidencia" maxlength="500"></div>
+        <div><label for="manoObra">DESCRIPCION DE MANO DE OBRA *</label>
+          <select id="manoObra">
+            <option value="">Seleccione una opción</option>
+            <option>FALSA ALARMA</option>
+            <option>ATENCION EN SUMINISTRO</option>
+            <option>DIAGNOSTICO DE FALLA</option>
+          </select></div>
+        <div><label for="trabajo">TRABAJO EJECUTADO *</label><textarea id="trabajo" maxlength="3000"></textarea></div>
+        <div><label for="material">MATERIAL USADO</label><textarea id="material" maxlength="3000"></textarea></div>
+        <div><label for="recupero">RECUPERO</label><textarea id="recupero" maxlength="1000"></textarea></div>
+      </div>
+      <div class="botones">
+        <button type="submit" class="principal">GUARDAR REGISTRO</button>
+        <button type="button" class="secundario" id="btnLimpiar">LIMPIAR FORMULARIO</button>
+      </div>
+      <div class="aviso" id="avisoRegistro" role="alert"></div>
+    </form>
+    <div id="compartir"></div>
+  </section>
+
+  <div id="vRegistros" class="oculto">
+    <div class="resumen">
+      <div class="dato"><b id="rHoy">0</b><span>Hoy</span></div>
+      <div class="dato soloAdmin"><b id="rMes">0</b><span>Este mes</span></div>
+      <div class="dato soloAdmin"><b id="rTotal">0</b><span>Total</span></div>
+    </div>
+    <section>
+      <h2 id="tituloRegistros">Trabajos de hoy</h2>
+      <form id="formBuscar">
+        <div class="filtros">
+          <div class="soloAdmin"><label for="bFecha">FECHA</label><input type="date" id="bFecha"></div>
+          <div><label for="bZona">ZONA</label><input id="bZona"></div>
+          <div class="soloAdmin"><label for="bTecnico">TECNICO</label><input id="bTecnico"></div>
+          <div><label for="bSuministro">SUMINISTRO</label><input id="bSuministro" inputmode="numeric"></div>
+        </div>
+        <div class="botones">
+          <button type="submit" class="principal">BUSCAR</button>
+          <button type="button" class="secundario" id="btnTodos">ACTUALIZAR</button>
+          <button type="button" class="secundario soloAdmin" id="btnHistorial">VER TODAS LAS FECHAS</button>
+        </div>
+      </form>
+      <p class="estado" id="estado" aria-live="polite"></p>
+      <div id="accionesDia"></div>
+      <div class="tabla"><table><thead><tr id="cabecera"></tr></thead><tbody id="cuerpo"></tbody></table></div>
+    </section>
+  </div>
+
+  <div id="vUsuarios" class="oculto">
+    <section>
+      <h2>Crear usuario</h2>
+      <form id="formUsuario">
+        <div class="rejilla">
+          <div><label for="uNombre">NOMBRE COMPLETO</label><input id="uNombre" maxlength="100" required></div>
+          <div><label for="uUsuario">USUARIO</label><input id="uUsuario" maxlength="30" autocapitalize="none" autocomplete="off" required></div>
+          <div><label for="uClave">CONTRASEÑA TEMPORAL (mínimo 8)</label><input id="uClave" minlength="8" autocomplete="off" required></div>
+          <div><label for="uZona">ZONA HABITUAL (opcional)</label><input id="uZona" maxlength="50"></div>
+          <div><label for="uRol">ROL</label><select id="uRol"><option value="TECNICO">Técnico</option><option value="ADMIN">Administrador</option></select></div>
+        </div>
+        <div class="botones"><button type="submit" class="principal">CREAR USUARIO</button></div>
+        <div class="aviso" id="avisoUsuario" role="alert"></div>
+      </form>
+    </section>
+    <section><h2>Usuarios registrados</h2><div id="listaUsuarios"></div></section>
+  </div>
+</main>
+
+<script>
+  // PEGUE AQUÍ, entre las comillas, el enlace de Apps Script que termina en /exec
+  var API_URL = 'https://script.google.com/macros/u/1/s/AKfycbx0TFEElmjc7FzRbzyxX-By1-2x_SpnsYPigsBrztu4r6CMTw8_CzrJVFsm_OyMnSF8xQ/exec';
+
+  var COLUMNAS = ['FECHA','ZONA','TECNICO','INCIDENCIA','SUMINISTRO','DESCRIPCION DE MANO DE OBRA','TRABAJO EJECUTADO','MATERIAL USADO','RECUPERO'];
+  var CAMPOS = ['zona','tecnico','suministro','incidencia','manoObra','trabajo','material','recupero'];
+  var OBLIGATORIOS = ['zona','tecnico','suministro','incidencia','manoObra','trabajo'];
+  var VISTAS = ['vCarga','vAcceso','vClave','vNuevo','vRegistros','vUsuarios'];
+  var token = leer('ri_token');
+  var yo = null, idRegistro = nuevoId(), consulta = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function escribir(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+  function nuevoId() { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); }
+
+  function aviso(form, texto, tipo) {
+    var el = form.querySelector('.aviso');
+    el.textContent = texto || '';
+    el.className = 'aviso' + (tipo ? ' ' + tipo : '');
+  }
+
+  /** Llama al servidor. Solo cierra la sesión si el servidor dice que no es válida. */
+  function servidor(funcion, args, alTerminar, alFallar) {
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) {
+      return alFallar('Falta configurar el enlace /exec en el archivo index.html.');
+    }
+    // credentials: 'omit' evita usar las cuentas de Google abiertas en el celular.
+    fetch(API_URL, { method: 'POST', credentials: 'omit', body: JSON.stringify({ funcion: funcion, args: args }) })
+      .then(function (resp) { if (!resp.ok) throw new Error(resp.status); return resp.json(); })
+      .then(function (r) {
+        if (r.sinSesion) return salir(r.mensaje);
+        alTerminar(r);
+      }, function () {
+        alFallar('No hay respuesta del servidor. Revise su conexión e intente nuevamente.');
+      });
+  }
+
+  /** Envía un formulario bloqueando sus botones para evitar el doble clic. */
+  function enviar(form, funcion, args, exito) {
+    if (form.dataset.ocupado) return;
+    form.dataset.ocupado = '1';
+    var botones = form.querySelectorAll('button');
+    function liberar() { delete form.dataset.ocupado; botones.forEach(function (b) { b.disabled = false; }); }
+    botones.forEach(function (b) { b.disabled = true; });
+    aviso(form, '');
+    servidor(funcion, args, function (r) {
+      liberar();
+      if (!r.ok) return aviso(form, r.mensaje, 'error');
+      exito(r);
+    }, function (m) { liberar(); aviso(form, m, 'error'); });
+  }
+
+  function ver(id) {
+    VISTAS.forEach(function (v) { $(v).classList.toggle('oculto', v !== id); });
+    document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('activa', b.dataset.v === id); });
+    if (id === 'vRegistros') cargar();
+    if (id === 'vUsuarios') servidor('listarUsuarios', [token], function (r) {
+      r.ok ? pintarUsuarios(r.usuarios) : aviso($('formUsuario'), r.mensaje, 'error');
+    }, function (m) { aviso($('formUsuario'), m, 'error'); });
+  }
+
+  /* ---------- Sesión ---------- */
+  function arrancar() {
+    if (!token) return ver('vAcceso');
+    ver('vCarga');
+    $('textoCarga').textContent = 'Recuperando su sesión...';
+    $('btnReintentar').classList.add('oculto');
+    function fallo(m) { $('textoCarga').textContent = m; $('btnReintentar').classList.remove('oculto'); }
+    servidor('validarSesion', [token], function (r) { r.ok ? entrar(r.usuario) : fallo(r.mensaje); }, fallo);
+  }
+
+  function entrar(u) {
+    yo = u;
+    $('nombreUsuario').textContent = u.nombre;
+    $('quien').classList.remove('oculto');
+    $('menu').classList.toggle('oculto', u.cambiar);
+    $('obligado').classList.toggle('oculto', !u.cambiar);
+    if (u.cambiar) return ver('vClave');
+    var admin = u.rol === 'ADMIN';
+    $('tabUsuarios').classList.toggle('oculto', !admin);
+    $('tecnico').readOnly = !admin;
+    document.querySelectorAll('.soloAdmin').forEach(function (e) { e.classList.toggle('oculto', !admin); });
+    filtrosDeHoy();
+    restaurarBorrador();
+    ver('vNuevo');
+  }
+
+  function salir(mensaje) {
+    token = ''; yo = null; consulta++;
+    escribir('ri_token', '');
+    document.querySelectorAll('form').forEach(function (f) { f.reset(); aviso0(f); });
+    ['cuerpo','listaUsuarios','compartir','accionesDia'].forEach(function (i) { $(i).textContent = ''; });
+    ['rHoy','rMes','rTotal'].forEach(function (i) { $(i).textContent = '0'; });
+    $('quien').classList.add('oculto'); $('menu').classList.add('oculto');
+    ver('vAcceso');
+    if (mensaje) aviso($('formAcceso'), mensaje, 'error');
+  }
+  function aviso0(f) { if (f.querySelector('.aviso')) aviso(f, ''); }
+
+  function guardarToken(r) { token = r.token; escribir('ri_token', token); }
+
+  $('formAcceso').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = this;
+    enviar(f, 'iniciarSesion', [$('usuario').value, $('clave').value], function (r) {
+      guardarToken(r); f.reset(); $('clave').type = 'password'; entrar(r.usuario);
+    });
+  });
+  $('verClave').addEventListener('change', function () { $('clave').type = this.checked ? 'text' : 'password'; });
+  $('btnReintentar').addEventListener('click', arrancar);
+  $('btnSalir').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    servidor('cerrarSesion', [token], function (r) {
+      b.disabled = false;
+      r.ok ? salir() : alert(r.mensaje);
+    }, function (m) { b.disabled = false; alert(m); });
+  });
+
+  $('formClave').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = this;
+    if ($('nueva').value !== $('repetir').value) return aviso(f, 'Las contraseñas nuevas no coinciden.', 'error');
+    enviar(f, 'cambiarClave', [token, $('actual').value, $('nueva').value], function (r) {
+      guardarToken(r); f.reset(); entrar(r.usuario);
+    });
+  });
+
+  /* ---------- Registro, con borrador automático ---------- */
+  function claveBorrador() { return 'ri_borrador_' + yo.usuario; }
+  function mostrarFecha() {
+    $('fecha').value = new Intl.DateTimeFormat('es-PE', { timeZone:'America/Lima', day:'2-digit', month:'2-digit', year:'numeric' }).format(new Date());
+  }
+  function porDefecto() {
+    mostrarFecha();
+    $('zona').value = yo.zona || '';
+    $('tecnico').value = yo.rol === 'ADMIN' ? '' : yo.nombre;
+  }
+  function guardarBorrador() {
+    if (!yo) return;
+    var d = { id: idRegistro };
+    CAMPOS.forEach(function (c) { d[c] = $(c).value; });
+    escribir(claveBorrador(), JSON.stringify(d));
+  }
+  function restaurarBorrador() {
+    $('formulario').reset(); aviso($('formulario'), ''); idRegistro = nuevoId(); porDefecto();
+    try {
+      var d = JSON.parse(leer(claveBorrador()));
+      CAMPOS.forEach(function (c) { $(c).value = d[c] || ''; });
+      idRegistro = d.id;
+      if (yo.rol !== 'ADMIN') $('tecnico').value = yo.nombre;
+    } catch (e) {}
+  }
+  function limpiar() {
+    escribir(claveBorrador(), '');
+    restaurarBorrador();
+    CAMPOS.forEach(function (c) { $(c).classList.remove('invalido'); });
+  }
+  $('btnLimpiar').addEventListener('click', function () { $('compartir').textContent = ''; limpiar(); });
+  $('formulario').addEventListener('input', function (ev) {
+    if (ev.target.id === 'suministro') ev.target.value = ev.target.value.replace(/\D/g, '');
+    ev.target.classList.remove('invalido');
+    guardarBorrador();
+  });
+  $('formulario').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = this, datos = {};
+    $('compartir').textContent = '';
+    CAMPOS.forEach(function (c) { datos[c] = $(c).value.trim(); });
+    var faltan = OBLIGATORIOS.filter(function (c) { $(c).classList.toggle('invalido', !datos[c]); return !datos[c]; });
+    if (faltan.length) { $(faltan[0]).focus(); return aviso(f, 'Complete los campos obligatorios marcados en rojo.', 'error'); }
+    guardarBorrador();
+    var enviado = idRegistro;
+    enviar(f, 'guardarRegistro', [token, datos, enviado], function (r) {
+      limpiar();
+      aviso(f, r.mensaje, 'ok');
+      $('compartir').appendChild(acciones(textoReporte(r.registro)));
+    });
+  });
+
+  /* ---------- Compartir reportes ---------- */
+  // Columnas que se envían, en este orden: incidencia, suministro, zona, trabajo y material.
+  var COLUMNAS_REPORTE = [3, 4, 1, 6, 7];
+  function textoReporte(fila) {
+    return COLUMNAS_REPORTE.map(function (i) {
+      return '*' + COLUMNAS[i] + ':* ' + (fila[i] || '-');
+    }).join('\n');
+  }
+  /** Botones para enviar por WhatsApp o copiar un texto. */
+  function acciones(texto, etiqueta) {
+    var caja = document.createElement('div'); caja.className = 'acciones';
+    var enlace = document.createElement('a');
+    enlace.href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    enlace.target = '_blank'; enlace.rel = 'noopener';
+    enlace.textContent = 'WHATSAPP' + (etiqueta || '');
+    var b = boton('COPIAR' + (etiqueta || ''), function () {
+      copiar(texto, function () {
+        var antes = 'COPIAR' + (etiqueta || '');
+        b.textContent = '✔ COPIADO';
+        setTimeout(function () { b.textContent = antes; }, 2000);
+      });
+    });
+    caja.append(enlace, b);
+    return caja;
+  }
+  function copiar(texto, listo) {
+    function manual() {
+      var t = document.createElement('textarea');
+      t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); t.setSelectionRange(0, texto.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove();
+      ok ? listo() : prompt('Mantenga presionado el texto para copiarlo:', texto);
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(texto).then(listo, manual); else manual();
+  }
+
+  /* ---------- Consulta ---------- */
+  function hoyIso() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone:'America/Lima', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+  }
+  function filtrosDeHoy() { $('formBuscar').reset(); $('bFecha').value = hoyIso(); }
+  COLUMNAS.concat('ENVIAR').forEach(function (c) { var th = document.createElement('th'); th.textContent = c; $('cabecera').appendChild(th); });
+  function cargar() {
+    var numero = ++consulta;
+    $('estado').textContent = 'Cargando registros...';
+    $('cuerpo').textContent = ''; $('accionesDia').textContent = '';
+    var fecha = $('bFecha').value;
+    $('tituloRegistros').textContent = yo.rol !== 'ADMIN' || fecha === hoyIso() ? 'Trabajos de hoy'
+      : fecha ? 'Trabajos del ' + fecha.split('-').reverse().join('/') : 'Todas las fechas';
+    var filtros = { fecha:$('bFecha').value, zona:$('bZona').value, tecnico:$('bTecnico').value, suministro:$('bSuministro').value };
+    function fallo(m) { if (numero === consulta) $('estado').textContent = m; }
+    servidor('consultarRegistros', [token, filtros], function (r) {
+      if (numero !== consulta) return;
+      if (!r.ok) return fallo(r.mensaje);
+      $('rHoy').textContent = r.resumen.hoy; $('rMes').textContent = r.resumen.mes; $('rTotal').textContent = r.resumen.total;
+      r.registros.forEach(function (fila) {
+        var tr = document.createElement('tr');
+        fila.forEach(function (valor, i) {
+          var td = document.createElement('td'); td.dataset.t = COLUMNAS[i]; td.textContent = valor; tr.appendChild(td);
+        });
+        var envio = document.createElement('td'); envio.className = 'envio';
+        envio.appendChild(acciones(textoReporte(fila))); tr.appendChild(envio);
+        $('cuerpo').appendChild(tr);
+      });
+      if (r.registros.length > 1 && $('bFecha').value) {
+        $('accionesDia').appendChild(acciones(r.registros.map(textoReporte).join('\n\n'), ' TODO (' + r.registros.length + ')'));
+      }
+      $('estado').textContent = r.total ? 'Mostrando ' + r.registros.length + ' de ' + r.total + ' (más recientes primero).' : 'No se encontraron registros.';
+    }, fallo);
+  }
+  $('formBuscar').addEventListener('submit', function (ev) { ev.preventDefault(); cargar(); });
+  $('btnTodos').addEventListener('click', function () { filtrosDeHoy(); cargar(); });
+  $('btnHistorial').addEventListener('click', function () { $('formBuscar').reset(); cargar(); });
+
+  /* ---------- Usuarios (solo administrador) ---------- */
+  function pintarUsuarios(lista) {
+    var caja = $('listaUsuarios'); caja.textContent = '';
+    lista.forEach(function (u) {
+      var fila = document.createElement('div'); fila.className = 'usuario';
+      var info = document.createElement('div'), n = document.createElement('b'), s = document.createElement('small');
+      n.textContent = u.nombre;
+      s.textContent = u.usuario + ' · ' + (u.rol === 'ADMIN' ? 'Administrador' : 'Técnico') + (u.zona ? ' · Zona ' + u.zona : '') + ' · ' + (u.activo ? 'Activo' : 'DESACTIVADO');
+      info.append(n, s); fila.appendChild(info);
+      if (u.usuario !== yo.usuario) {
+        var acciones = document.createElement('div');
+        acciones.append(
+          boton('Nueva contraseña', function () {
+            var c = prompt('Contraseña temporal para ' + u.nombre + ' (mínimo 8):');
+            if (c) modificar(u.usuario, 'clave', c);
+          }),
+          boton(u.activo ? 'Desactivar' : 'Activar', function () {
+            if (confirm((u.activo ? '¿Desactivar a ' : '¿Activar a ') + u.nombre + '?')) modificar(u.usuario, 'estado', '');
+          }));
+        fila.appendChild(acciones);
+      }
+      caja.appendChild(fila);
+    });
+  }
+  function boton(texto, accion) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = texto; b.onclick = accion; return b;
+  }
+  function modificar(usuario, accion, valor) {
+    enviar($('formUsuario'), 'modificarUsuario', [token, usuario, accion, valor], function (r) {
+      pintarUsuarios(r.usuarios); aviso($('formUsuario'), r.mensaje, 'ok');
+    });
+  }
+  $('formUsuario').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var f = this;
+    var d = { nombre:$('uNombre').value, usuario:$('uUsuario').value, clave:$('uClave').value, zona:$('uZona').value, rol:$('uRol').value };
+    enviar(f, 'crearUsuario', [token, d], function (r) { f.reset(); pintarUsuarios(r.usuarios); aviso(f, r.mensaje, 'ok'); });
+  });
+
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { aviso($('formClave'), ''); ver(b.dataset.v); });
+  });
+  setInterval(function () { if (yo) mostrarFecha(); }, 60000);
+  arrancar();
+</script>
+</body>
+</html>
